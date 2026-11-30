@@ -1,0 +1,19 @@
+databases:
+  - name: carelink-db
+    plan: free
+
+services:
+  - type: web
+    name: carelink-telemedicine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CARELINK_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carelink-db
+          property: connectionString
