@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareLink · Nearby Hospitals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/hospital-finder.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/" style="text-decoration:none"><i></i>CareLink</a>
+    <div class="h-right"><a class="btn alt sm" href="/">← Back to CareLink</a></div>
+  </header>
+  <main class="hospital-main">
+    <section class="finder-head">
+      <div><span class="finder-kicker">LOCATION-BASED CARE</span><h1>Find hospitals near you</h1><p>Find nearby hospitals using your current location. Your location is only used in this page to search nearby places.</p></div>
+      <div class="finder-controls">
+        <label for="radius">Search radius</label>
+        <select id="radius"><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select>
+        <button class="btn" id="locateBtn">📍 Find hospitals near me</button>
+      </div>
+    </section>
+    <div id="status" class="finder-status" role="status">Tap “Find hospitals near me” and allow location access to get started.</div>
+    <section class="finder-layout">
+      <div class="hospital-results"><div class="results-head"><h2>Nearby hospitals</h2><span id="count" class="meta">—</span></div><div id="hospitalList" class="hospital-list"><div class="results-empty">Hospitals will appear here after location is detected.</div></div></div>
+      <div class="map-panel"><div id="map" aria-label="Map showing nearby hospitals"></div><div class="map-caption">Map data © OpenStreetMap contributors</div></div>
+    </section>
+    <p class="finder-disclaimer">Hospital information is sourced from OpenStreetMap and may be incomplete or outdated. In an emergency, call your local emergency number (India: <a href="tel:112">112</a>) or seek immediate help. Do not rely only on this map.</p>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/hospital-finder.js"></script>
+</body>
+</html>

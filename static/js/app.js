@@ -110,10 +110,12 @@ function nav() {
   if (s) s.value = lang;
   const n = $("#nav");
   if (currentUser) {
-    n.innerHTML = `<div style="display:flex;align-items:center;gap:8px">${avatarImg(currentUser, 28)}<span class="meta">${E(currentUser.name)} · ${tRole(currentUser.role)}</span> <button class="btn alt sm" id="logoutBtn">${t("logout")}</button></div>`;
+    n.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn alt sm" id="hospitalFinderBtn">🏥 Hospitals</button>${avatarImg(currentUser, 28)}<span class="meta">${E(currentUser.name)} · ${tRole(currentUser.role)}</span> <button class="btn alt sm" id="logoutBtn">${t("logout")}</button></div>`;
+    $("#hospitalFinderBtn").onclick = () => { window.location.href = "/static/hospital-finder.html"; };
     $("#logoutBtn").onclick = logout;
   } else {
-    n.innerHTML = `<button class="btn alt sm" id="navLoginBtn">${t("login")}</button>`;
+    n.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" id="hospitalFinderBtn">🏥 Hospitals</button><button class="btn alt sm" id="navLoginBtn">${t("login")}</button></div>`;
+    $("#hospitalFinderBtn").onclick = () => { window.location.href = "/static/hospital-finder.html"; };
     $("#navLoginBtn").onclick = () => go("auth", "login");
   }
 }
