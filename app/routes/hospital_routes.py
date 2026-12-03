@@ -133,6 +133,49 @@ def _format_osm_tags_address(tags: Dict[str, Any]) -> str:
     return ", ".join(parts) if parts else str(tags.get("addr:full") or "").strip()
 
 
+def _query_arcgis(lat: float, lon: float, radius_m: int, include_clinics: bool) -> List[Dict[str, Any]]:
+    categories = "Hospital,Medical Clinic" if include_clinics else "Hospital"
+    params = urllib.parse.urlencode({
+        "f": "json",
+        "category": categories,
+        "location": f"{lon:.6f},{lat:.6f}",
+        "distance": str(radius_m),
+        "maxLocations": "50",
+        "outFields": "PlaceName,Place_addr,Phone,URL,Type",
+    })
+    data = _fetch_json(
+        f"https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?{params}",
+        timeout=7,
+    )
+    results: List[Dict[str, Any]] = []
+    for idx, cand in enumerate(data.get("candidates") or []):
+        loc = cand.get("location") or {}
+        if loc.get("x") is None or loc.get("y") is None:
+            continue
+        attrs = cand.get("attributes") or {}
+        name = str(attrs.get("PlaceName") or cand.get("address") or "").strip()
+        if not name or any(bad in name.lower() for bad in EXCLUDED_WORDS):
+            continue
+        type_str = str(attrs.get("Type") or "")
+        is_clinic = "clinic" in type_str.lower() or ("clinic" in name.lower() and "hospital" not in name.lower())
+        kind = "clinic" if is_clinic else "hospital"
+        if not include_clinics and kind != "hospital":
+            continue
+        results.append({
+            "id": f"arc-{idx}-{round(float(loc['y']), 5)}-{round(float(loc['x']), 5)}",
+            "name": name,
+            "kind": kind,
+            "lat": float(loc["y"]),
+            "lon": float(loc["x"]),
+            "address": str(attrs.get("Place_addr") or "").strip(),
+            "phone": str(attrs.get("Phone") or "").strip(),
+            "emergency": False,
+            "website": str(attrs.get("URL") or "").strip(),
+            "source": "ArcGIS Places",
+        })
+    return results
+
+
 def _query_nominatim(lat: float, lon: float, radius_m: int, include_clinics: bool) -> List[Dict[str, Any]]:
     lat_delta = radius_m / 111320.0
     lon_delta = radius_m / (111320.0 * max(0.2, math.cos(math.radians(lat))))
@@ -153,7 +196,7 @@ def _query_nominatim(lat: float, lon: float, radius_m: int, include_clinics: boo
             "addressdetails": "1",
             "extratags": "1",
         })
-        rows = _nominatim_get(f"https://nominatim.openstreetmap.org/search?{params}", timeout=8)
+        rows = _nominatim_get(f"https://nominatim.openstreetmap.org/search?{params}", timeout=4)
         for item in rows if isinstance(rows, list) else []:
             try:
                 ilat = float(item["lat"])
@@ -196,7 +239,7 @@ def _query_photon(lat: float, lon: float, radius_m: int, include_clinics: bool) 
             "lon": f"{lon:.6f}",
             "limit": "35",
         })
-        data = _fetch_json(f"https://photon.komoot.io/api?{params}", timeout=8)
+        data = _fetch_json(f"https://photon.komoot.io/api?{params}", timeout=4)
         for feat in data.get("features") or []:
             coords = (feat.get("geometry") or {}).get("coordinates") or []
             if len(coords) < 2:
@@ -347,8 +390,9 @@ def get_nearby_hospitals(
     active_sources: List[str] = []
     errors: List[str] = []
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {
+            pool.submit(_query_arcgis, lat, lon, radius, include_clinics): "ArcGIS",
             pool.submit(_query_nominatim, lat, lon, radius, include_clinics): "Nominatim",
             pool.submit(_query_photon, lat, lon, radius, include_clinics): "Photon",
         }
@@ -409,7 +453,7 @@ def geocode_place(q: str = Query(..., min_length=2, max_length=120)):
     results: List[Dict[str, Any]] = []
     try:
         params = urllib.parse.urlencode({"format": "jsonv2", "q": clean_q, "limit": "6", "addressdetails": "1"})
-        rows = _nominatim_get(f"https://nominatim.openstreetmap.org/search?{params}", timeout=8)
+        rows = _nominatim_get(f"https://nominatim.openstreetmap.org/search?{params}", timeout=4)
         ranked_rows = []
         broad_types = {"state_district", "county", "state", "country", "region"}
         for idx, item in enumerate(rows if isinstance(rows, list) else []):
@@ -435,8 +479,44 @@ def geocode_place(q: str = Query(..., min_length=2, max_length=120)):
 
     if not results:
         try:
+            params = urllib.parse.urlencode({"f": "json", "singleLine": clean_q, "maxLocations": "5"})
+            data = _fetch_json(
+                f"https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?{params}",
+                timeout=7,
+            )
+            for cand in data.get("candidates") or []:
+                loc = cand.get("location") or {}
+                if loc.get("x") is None or loc.get("y") is None:
+                    continue
+                label = str(cand.get("address") or clean_q)
+                results.append({
+                    "name": label.split(",")[0].strip() or clean_q,
+                    "display_name": label,
+                    "lat": float(loc["y"]),
+                    "lon": float(loc["x"]),
+                })
+        except Exception:
+            pass
+
+    if not results:
+        try:
+            params = urllib.parse.urlencode({"name": clean_q, "count": "5", "format": "json"})
+            data = _fetch_json(f"https://geocoding-api.open-meteo.com/v1/search?{params}", timeout=7)
+            for item in data.get("results") or []:
+                label_parts = [str(item.get(k) or "").strip() for k in ("name", "admin1", "country") if item.get(k)]
+                results.append({
+                    "name": str(item.get("name") or clean_q),
+                    "display_name": ", ".join(dict.fromkeys(label_parts)) or clean_q,
+                    "lat": float(item["latitude"]),
+                    "lon": float(item["longitude"]),
+                })
+        except Exception:
+            pass
+
+    if not results:
+        try:
             params = urllib.parse.urlencode({"q": clean_q, "limit": "5"})
-            data = _fetch_json(f"https://photon.komoot.io/api?{params}", timeout=8)
+            data = _fetch_json(f"https://photon.komoot.io/api?{params}", timeout=4)
             for feat in data.get("features") or []:
                 coords = (feat.get("geometry") or {}).get("coordinates") or []
                 if len(coords) < 2:

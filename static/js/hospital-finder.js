@@ -157,6 +157,40 @@
   }
 
   async function queryDirectFallback(coords, radius, includeClinics) {
+    try {
+      const cat = includeClinics ? 'Hospital,Medical Clinic' : 'Hospital';
+      const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&category=${encodeURIComponent(cat)}&location=${coords.lon},${coords.lat}&distance=${radius}&maxLocations=50&outFields=PlaceName,Place_addr,Phone,URL,Type`;
+      const arcResp = await fetch(arcUrl);
+      if (arcResp.ok) {
+        const arcData = await arcResp.json();
+        const arcItems = (arcData.candidates || [])
+          .filter((c) => c.location && Number.isFinite(c.location.x) && Number.isFinite(c.location.y))
+          .map((c, idx) => {
+            const a = c.attributes || {};
+            const name = (a.PlaceName || c.address || '').trim();
+            const typeStr = (a.Type || '').toLowerCase();
+            const kind = typeStr.includes('clinic') || (/clinic/i.test(name) && !/hospital/i.test(name)) ? 'clinic' : 'hospital';
+            const dist = distanceKm(coords, { lat: c.location.y, lon: c.location.x });
+            return {
+              id: `arc-${idx}`,
+              name,
+              kind,
+              lat: c.location.y,
+              lon: c.location.x,
+              address: a.Place_addr || '',
+              phone: a.Phone || '',
+              emergency: false,
+              distance: dist,
+            };
+          })
+          .filter((h) => h.name && !/veterinary|veternary|pharmacy|college|bus/i.test(h.name) && h.distance <= radius / 1000 && (includeClinics || h.kind === 'hospital'));
+        if (arcItems.length) {
+          arcItems.sort((a, b) => a.distance - b.distance);
+          return { hospitals: arcItems, sources: ['ArcGIS'] };
+        }
+      }
+    } catch (_) {}
+
     const terms = includeClinics ? ['hospital', 'clinic'] : ['hospital'];
     const found = [];
     for (const term of terms) {
@@ -298,6 +332,23 @@
           results = data.results || [];
         }
       } catch (_) {}
+
+      if (!results.length) {
+        try {
+          const resp = await fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(clean)}&maxLocations=3`);
+          if (resp.ok) {
+            const data = await resp.json();
+            results = (data.candidates || [])
+              .filter((c) => c.location && Number.isFinite(c.location.x) && Number.isFinite(c.location.y))
+              .map((c) => ({
+                name: (c.address || clean).split(',')[0].trim(),
+                display_name: c.address || clean,
+                lat: c.location.y,
+                lon: c.location.x,
+              }));
+          }
+        } catch (_) {}
+      }
 
       if (!results.length) {
         const resp = await fetch(`https://photon.komoot.io/api?q=${encodeURIComponent(clean)}&limit=3`);
