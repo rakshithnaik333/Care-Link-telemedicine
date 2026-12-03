@@ -1,27 +1,31 @@
 .hospital-main { max-width: 1280px; }
-.finder-head { display:flex; justify-content:space-between; align-items:flex-end; gap:26px; padding:16px 0 22px; }
+.finder-head { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; padding:16px 0 22px; flex-wrap:wrap; }
 .finder-head h1 { font-family:'Bricolage Grotesque',sans-serif; font-size:clamp(30px,4vw,44px); margin:7px 0 8px; letter-spacing:-1.2px; }
-.finder-head p { color:var(--mute); max-width:650px; line-height:1.6; margin:0; }
+.finder-head p { color:var(--mute); max-width:560px; line-height:1.6; margin:0; }
 .finder-kicker { color:var(--pri); font-size:12px; font-weight:800; letter-spacing:1.7px; }
 .finder-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.finder-controls label { color:var(--mute); font-size:13px; font-weight:600; }
-.finder-controls select { width:auto; min-width:100px; }
+.place-search { display:flex; gap:8px; align-items:center; flex:1 1 280px; min-width:250px; }
+.place-search input { flex:1; min-width:170px; background:var(--input-bg); border:1px solid var(--line); border-radius:11px; padding:9px 12px; }
+.finder-controls select { width:auto; min-width:105px; background:var(--input-bg); border:1px solid var(--line); border-radius:11px; padding:9px 10px; }
 .finder-status { border:1px solid var(--line); background:var(--panel); color:var(--mute); border-radius:13px; padding:13px 16px; margin:8px 0 18px; }
 .finder-status[data-kind="success"] { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,var(--line)); }
-.finder-status[data-kind="warning"] { color:#936000; border-color:#d9b767; }
+.finder-status[data-kind="warning"] { color:var(--warn, #936000); border-color:#d9b767; }
 .finder-status[data-kind="error"] { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); }
 .finder-layout { display:grid; grid-template-columns:minmax(310px,0.85fr) minmax(0,1.4fr); gap:18px; align-items:start; }
 .hospital-results,.map-panel { border:1px solid var(--line); background:var(--panel); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); }
-.results-head { display:flex; align-items:center; justify-content:space-between; padding:17px 18px; border-bottom:1px solid var(--line); }
+.results-head { display:flex; align-items:center; justify-content:space-between; padding:17px 18px; border-bottom:1px solid var(--line); gap:8px; }
 .results-head h2 { font-size:19px; margin:0; }
 .hospital-list { max-height:650px; overflow:auto; }
 .results-empty { color:var(--mute); line-height:1.65; padding:24px 18px; }
 .hospital-card { padding:17px 18px; border-bottom:1px solid var(--line); }
 .hospital-card:last-child { border-bottom:0; }
-.hospital-card-title { display:flex; gap:11px; align-items:center; }
+.hospital-card-title { display:flex; gap:11px; align-items:flex-start; }
 .hospital-emoji { display:grid; place-items:center; width:43px; height:43px; background:var(--soft); border-radius:12px; font-size:22px; flex:none; }
 .hospital-card h3 { margin:0 0 4px; font-size:16px; line-height:1.35; }
+.hospital-meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .hospital-distance { color:var(--pri); font-weight:700; font-size:13px; }
+.hospital-badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--pri); }
+.hospital-badge.emergency { background:color-mix(in srgb,var(--bad) 14%,transparent); color:var(--bad); }
 .hospital-card p { color:var(--mute); font-size:13px; line-height:1.5; margin:10px 0 13px; }
 .hospital-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .hospital-call { font-size:13px; font-weight:700; color:var(--pri); padding:7px 8px; text-decoration:none; }
@@ -32,4 +36,4 @@
 .hospital-map-pin { display:grid; place-items:center; background:#fff; border:1px solid #d9e4e6; border-radius:50%; box-shadow:0 2px 7px #0003; font-size:19px; }
 .finder-disclaimer { color:var(--mute); font-size:12px; line-height:1.6; margin:18px 0 5px; }
 @media(max-width:850px) { .finder-head{align-items:flex-start;flex-direction:column}.finder-layout{grid-template-columns:1fr}.hospital-list{max-height:420px}#map{min-height:390px;height:55vh} }
-@media(max-width:520px) { .finder-controls{width:100%}.finder-controls select{flex:1}.finder-controls button{width:100%}.hospital-actions .btn{flex:1}.hospital-main{padding-top:20px} }
+@media(max-width:520px) { .finder-controls{width:100%}.place-search{width:100%;min-width:0}.finder-controls select{flex:1}.finder-controls #locateBtn{width:100%}.hospital-actions .btn{flex:1}.hospital-main{padding-top:20px} }

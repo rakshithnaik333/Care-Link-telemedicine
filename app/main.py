@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.database import PHOTOS_DIR, init_db
-from app.routes import admin_routes, appt_routes, auth_routes, doctor_routes, patient_routes
+from app.routes import admin_routes, appt_routes, auth_routes, doctor_routes, hospital_routes, patient_routes
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -33,6 +33,7 @@ app.include_router(doctor_routes.router)
 app.include_router(patient_routes.router)
 app.include_router(appt_routes.router)
 app.include_router(admin_routes.router)
+app.include_router(hospital_routes.router)
 
 PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
 STATIC_DIR.mkdir(parents=True, exist_ok=True)

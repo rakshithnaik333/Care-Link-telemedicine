@@ -17,19 +17,47 @@
   </header>
   <main class="hospital-main">
     <section class="finder-head">
-      <div><span class="finder-kicker">LOCATION-BASED CARE</span><h1>Find hospitals near you</h1><p>Find nearby hospitals using your current location. Your location is only used in this page to search nearby places.</p></div>
+      <div>
+        <span class="finder-kicker">LOCATION-BASED CARE</span>
+        <h1>Find hospitals near you</h1>
+        <p>Search by your live GPS location or enter any city, area, or pincode to find nearby hospitals and clinics.</p>
+      </div>
       <div class="finder-controls">
-        <label for="radius">Search radius</label>
-        <select id="radius"><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select>
-        <button class="btn" id="locateBtn">📍 Find hospitals near me</button>
+        <form id="placeSearchForm" class="place-search">
+          <input id="placeInput" type="search" placeholder="Search city, area, or pincode" aria-label="Search city, area, or pincode">
+          <button class="btn alt" id="placeSearchBtn" type="submit">🔍 Search</button>
+        </form>
+        <select id="facilityFilter" aria-label="Facility type">
+          <option value="all" selected>Hospitals &amp; Clinics</option>
+          <option value="hospital">Hospitals only</option>
+        </select>
+        <select id="radius" aria-label="Search radius">
+          <option value="3000">3 km</option>
+          <option value="5000" selected>5 km</option>
+          <option value="10000">10 km</option>
+          <option value="20000">20 km</option>
+          <option value="50000">50 km</option>
+        </select>
+        <button class="btn" id="locateBtn" type="button">📍 Use my location</button>
       </div>
     </section>
-    <div id="status" class="finder-status" role="status">Tap “Find hospitals near me” and allow location access to get started.</div>
+    <div id="status" class="finder-status" role="status">Tap “Use my location” or search a city/area to find nearby hospitals.</div>
     <section class="finder-layout">
-      <div class="hospital-results"><div class="results-head"><h2>Nearby hospitals</h2><span id="count" class="meta">—</span></div><div id="hospitalList" class="hospital-list"><div class="results-empty">Hospitals will appear here after location is detected.</div></div></div>
-      <div class="map-panel"><div id="map" aria-label="Map showing nearby hospitals"></div><div class="map-caption">Map data © OpenStreetMap contributors</div></div>
+      <div class="hospital-results">
+        <div class="results-head">
+          <h2>Nearby hospitals</h2>
+          <span id="count" class="meta">—</span>
+        </div>
+        <div id="hospitalList" class="hospital-list">
+          <div class="results-empty">Hospitals will appear here after searching a location.</div>
+        </div>
+      </div>
+      <div class="map-panel">
+        <div id="map" aria-label="Map showing nearby hospitals"></div>
+        <div class="map-caption">Map &amp; place data © OpenStreetMap contributors, Nominatim &amp; Komoot Photon</div>
+      </div>
     </section>
-    <p class="finder-disclaimer">Hospital information is sourced from OpenStreetMap and may be incomplete or outdated. In an emergency, call your local emergency number (India: <a href="tel:112">112</a>) or seek immediate help. Do not rely only on this map.</p>
+    <p class="finder-disclaimer">Hospital information is sourced live from OpenStreetMap (Nominatim, Photon &amp; Overpass) and may be incomplete or outdated. In an emergency, call your local emergency number (India: <a href="tel:112">112</a>) or seek immediate help.</p>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/static/js/hospital-finder.js"></script>
